@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <iostream>
 #include <iterator>
+#include <utility>
 
 class ForwardList {
 
@@ -40,7 +41,7 @@ private:
         }
 
         bool operator==(const ForwardListIterator& other) const {
-            // your code goes here
+            return position_ == other.position_;
         }
 
         bool operator!=(const ForwardListIterator& other) const {
@@ -51,7 +52,7 @@ private:
             return position_->value_;
         }
 
-        pointer operator->() {
+        pointer operator->() const {
             return &position_->value_;
         }
 
@@ -59,12 +60,57 @@ private:
         Node* position_;
     };
 
+    class ConstForwardListIterator {
+    public:
+        using iterator_category = std::forward_iterator_tag;
+        using difference_type = std::ptrdiff_t;
+        using value_type = int32_t;
+        using pointer = const value_type*;
+        using reference = const value_type&;
+
+        explicit ConstForwardListIterator(const Node* position) : position_(position) {
+        }
+
+        ConstForwardListIterator& operator++() {  // prefix
+            if (position_ != nullptr) {
+                position_ = position_->next_;
+            }
+            return *this;
+        }
+
+        ConstForwardListIterator operator++(int) {  // postfix
+            ConstForwardListIterator retval = *this;
+            ++(*this);
+            return retval;
+        }
+
+        bool operator==(const ConstForwardListIterator& other) const {
+            return position_ == other.position_;
+        }
+
+        bool operator!=(const ConstForwardListIterator& other) const {
+            return !(*this == other);
+        }
+
+        reference operator*() const {
+            return position_->value_;
+        }
+
+        pointer operator->() const {
+            return &position_->value_;
+        }
+
+    private:
+        const Node* position_;
+        friend class ForwardList;
+    };
+
 public:
     // aliases
     // TODO: think about ConstIterator
     // (is it exactly ForwardListIterator?)
     using Iterator = ForwardListIterator;
-    using ConstIterator = ForwardListIterator;
+    using ConstIterator = ConstForwardListIterator;
 
     // iterator methods
 
@@ -148,5 +194,6 @@ public:
                      ConstIterator /*last*/);
 
 private:
-    // your code goes here
+    Node head_{0};
+    size_t size_{0};
 };
