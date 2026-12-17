@@ -144,14 +144,24 @@ void ForwardList::Print(std::ostream& out) {
 
 void ForwardList::SpliceAfter(ConstIterator pos, ForwardList& other, ConstIterator first,
                             ConstIterator last) {
-    Node* pos_node = const_cast<Node*>(pos.position_);
-    Node* before_first = const_cast<Node*>(first.position_);
-    const Node* last_node = last.position_;
-
-    if (pos_node == nullptr || before_first == nullptr ||
-        before_first == last_node || before_first->next_ == last_node) {
+    if (pos.position_ == nullptr || first.position_ == nullptr || first.position_ == last.position_ ||
+        first.position_->next_ == last.position_) {
         return;
     }
+
+    Node* pos_node = &head_;
+    while (pos_node != nullptr && pos_node != pos.position_) {
+        pos_node = pos_node->next_;
+    }
+    Node* before_first = &other.head_;
+    while (before_first != nullptr && before_first != first.position_) {
+        before_first = before_first->next_;
+    }
+
+    const Node* last_node = last.position_;
+
+    if (before_first == nullptr || pos_node == nullptr)
+        return;
 
     Node* chunk_tail = before_first;
     size_t count = 0;
@@ -172,6 +182,7 @@ void ForwardList::SpliceAfter(ConstIterator pos, ForwardList& other, ConstIterat
     size_ += count;
     other.size_ -= count;
 }
+
 void ForwardList::SpliceAfter(ConstIterator pos, ForwardList& other) {
     if (this == &other)
         return;
